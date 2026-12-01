@@ -44,7 +44,8 @@ installed, and asks for the dashboard API key when it is enabled. Its read tools
 `traffic_stats`, `top_domains`, `list_sub_users` and `list_whitelist_ips`. `ask_llm`,
 `llm_results` and `llm_balance` use the LLM API; `browser_open`, `browser_goto`,
 `browser_read`, `browser_screenshot`, `browser_task`, `browser_task_result` and
-`browser_close` drive the Scraping Browser and need its token, which the plugin also asks for.
+`browser_close` drive the Scraping Browser and need its token: Claude Code asks for it when the plugin is
+enabled, in Cursor set `NODEMAVEN_BROWSER_TOKEN` in the environment.
 Its tools that change sub-users and whitelisted IPs stay off: the plugin does not set
 `NODEMAVEN_MCP_ALLOW_WRITE`. Proxy passwords are kept out of tool results.
 

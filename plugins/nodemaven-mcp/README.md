@@ -29,9 +29,11 @@ It needs [uv](https://docs.astral.sh/uv/) on the machine.
   NodeMaven gateway `gate.nodemaven.com` to `api.ipify.org`, to report the exit IP. Proxy
   passwords and the account email are removed from every tool result. The LLM tools call
   `api.nodemaven.com` with the API key; the browser tools call `api.browser.nodemaven.com`
-  with the browser token. Keys and tokens never appear in tool results.
-- **What costs money.** `ask_llm` spends LLM API credits and a browser session uses proxy
-  traffic. Neither changes the account, so they are not behind the write switch.
+  with the browser token. The server keeps its own key and token out of tool results; page
+  text from `browser_read` is returned as the page shows it, so a secret on the page reaches
+  the chat too.
+- **What costs money.** `ask_llm` spends LLM API credits, a browser session uses proxy
+  traffic and `browser_task` is billed per agent step. Neither changes the account, so they are not behind the write switch.
 - **Writes stay off.** The tools that change sub-users and whitelisted IPs refuse to run
   unless `NODEMAVEN_MCP_ALLOW_WRITE=1` is set, and the plugin does not set it.
 
