@@ -2,7 +2,7 @@
   "mcpServers": {
     "nodemaven": {
       "command": "uvx",
-      "args": ["nodemaven-mcp==0.2.3"]
+      "args": ["nodemaven-mcp==0.2.4"]
     }
   }
 }
