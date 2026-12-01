@@ -1,8 +1,8 @@
 {
   "name": "nodemaven-mcp",
   "displayName": "NodeMaven MCP",
-  "version": "0.1.6",
-  "description": "The read-only NodeMaven MCP server: geo-targeted proxy URLs, proxy checks and site tests, locations, traffic and statistics from the user's account.",
+  "version": "0.1.7",
+  "description": "The NodeMaven MCP server: geo-targeted proxy URLs, proxy checks and site tests, locations, traffic and statistics from the user's account, LLM answers by country and a remote Scraping Browser.",
   "author": {
     "name": "NodeMaven",
     "url": "https://nodemaven.com"
@@ -23,16 +23,24 @@
       "description": "Dashboard API key, used by the MCP server for account status, traffic statistics, locations, sub-users and whitelisted IPs. Not the proxy password.",
       "sensitive": true,
       "required": false
+    },
+    "browser_token": {
+      "type": "string",
+      "title": "NodeMaven Scraping Browser token",
+      "description": "Token from the dashboard's Scraping Browser page, used by the browser_* tools. Leave empty to use the other tools only.",
+      "sensitive": true,
+      "required": false
     }
   },
   "mcpServers": {
     "nodemaven": {
       "command": "uvx",
       "args": [
-        "nodemaven-mcp==0.2.3"
+        "nodemaven-mcp==0.2.4"
       ],
       "env": {
-        "NODEMAVEN_APIKEY": "${user_config.api_key}"
+        "NODEMAVEN_APIKEY": "${user_config.api_key}",
+        "NODEMAVEN_BROWSER_TOKEN": "${user_config.browser_token}"
       }
     }
   }

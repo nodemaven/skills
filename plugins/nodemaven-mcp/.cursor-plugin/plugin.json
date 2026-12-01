@@ -1,8 +1,8 @@
 {
   "name": "nodemaven-mcp",
   "displayName": "NodeMaven MCP",
-  "version": "0.1.6",
-  "description": "The read-only NodeMaven MCP server: geo-targeted proxy URLs, proxy checks and site tests, locations, traffic and statistics from the user's account.",
+  "version": "0.1.7",
+  "description": "The NodeMaven MCP server: geo-targeted proxy URLs, proxy checks and site tests, locations, traffic and statistics from the user's account, LLM answers by country and a remote Scraping Browser.",
   "author": {
     "name": "NodeMaven",
     "email": "alexandr.kazmin@nodemaven.com"

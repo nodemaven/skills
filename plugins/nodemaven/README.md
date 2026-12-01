@@ -1,7 +1,7 @@
 # NodeMaven plugin for Claude
 
 Skills that teach Claude to work with [NodeMaven](https://nodemaven.com)
-residential proxies and the open-source tools around them. The read-only NodeMaven MCP
+residential proxies and the open-source tools around them. The NodeMaven MCP
 server for account data is a separate plugin, `nodemaven-mcp`, in the same marketplace.
 
 ## Install
@@ -38,11 +38,15 @@ in your project.
 
 The NodeMaven MCP server is a separate plugin in this marketplace, `nodemaven-mcp`, so this
 one is skills only. It starts [`nodemaven-mcp`](https://github.com/nodemaven/nodemaven-mcp)
-0.2.3 with `uvx nodemaven-mcp==0.2.3`, so [uv](https://docs.astral.sh/uv/) has to be
+0.2.4 with `uvx nodemaven-mcp==0.2.4`, so [uv](https://docs.astral.sh/uv/) has to be
 installed, and asks for the dashboard API key when it is enabled. Its read tools are
 `proxy_url`, `check_proxy`, `test_proxy_on_site`, `list_locations`, `account_status`,
-`traffic_stats`, `top_domains`, `list_sub_users` and `list_whitelist_ips`. Its tools that
-change sub-users and whitelisted IPs stay off: the plugin does not set
+`traffic_stats`, `top_domains`, `list_sub_users` and `list_whitelist_ips`. `ask_llm`,
+`llm_results` and `llm_balance` use the LLM API; `browser_open`, `browser_goto`,
+`browser_read`, `browser_screenshot`, `browser_task`, `browser_task_result` and
+`browser_close` drive the Scraping Browser and need its token: Claude Code asks for it when the plugin is
+enabled, in Cursor set `NODEMAVEN_BROWSER_TOKEN` in the environment.
+Its tools that change sub-users and whitelisted IPs stay off: the plugin does not set
 `NODEMAVEN_MCP_ALLOW_WRITE`. Proxy passwords are kept out of tool results.
 
 ## Credentials and network access
