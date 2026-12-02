@@ -10,12 +10,16 @@ Open source, MIT: [github.com/nodemaven/proxy-benchmark](https://github.com/node
 Every attempt is one JSONL row under `data/runs/`; a number is only as good as
 the run file it came from. Python 3.11+, run from a checkout.
 
+## Setup
+
+Get a checkout and install its dependencies by following the Setup
+section of the [harness README](https://github.com/nodemaven/proxy-benchmark#setup):
+the core requirements are enough for the first run, the full set and the
+browsers for everything else.
+
 ## First run, no proxy and no browser
 
 ```bash
-git clone https://github.com/nodemaven/proxy-benchmark && cd proxy-benchmark
-python -m venv .venv && . .venv/bin/activate    # Windows: .venv\Scripts\Activate.ps1
-pip install -r requirements-core.txt
 python scripts/benchmark.py --engines http --targets ddg_serp --queries 5 --direct --preset none
 ```
 
@@ -24,9 +28,9 @@ It prints the plan and its cost before sending anything. Then
 
 ## Full setup
 
+With the full requirements and the browsers installed as the README describes:
+
 ```bash
-pip install -r requirements-dev.txt
-python -m patchright install chromium          # and the other engines' browsers, see the README
 cp .env.example .env
 make check                                      # ruff plus the offline suite
 python scripts/benchmark.py --dry-run           # plan, cost, engines unavailable on this machine

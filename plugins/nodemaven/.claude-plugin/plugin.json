@@ -1,7 +1,7 @@
 {
   "name": "nodemaven",
   "displayName": "NodeMaven",
-  "version": "0.1.5",
+  "version": "0.1.6",
   "description": "Residential proxies for scraping and automation: proxy setup and geo-targeting, the Python, Rust and Go SDKs, the account API, Google SERP scraping with SERP Maven, proxy benchmarking and troubleshooting.",
   "author": {
     "name": "NodeMaven",
@@ -10,7 +10,7 @@
   "homepage": "https://github.com/nodemaven/skills",
   "repository": "https://github.com/nodemaven/skills",
   "license": "MIT",
-  "icon": "./assets/icon.png",
+  "icon": "./.claude-plugin/icon.png",
   "documentationUrl": "https://docs.nodemaven.com/",
   "supportUrl": "https://github.com/nodemaven/skills/issues",
   "privacyPolicyUrl": "https://nodemaven.com/privacy-policy/",

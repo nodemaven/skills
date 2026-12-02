@@ -37,9 +37,8 @@ in your project.
 ## MCP server
 
 The NodeMaven MCP server is a separate plugin in this marketplace, `nodemaven-mcp`, so this
-one is skills only. It starts [`nodemaven-mcp`](https://github.com/nodemaven/nodemaven-mcp)
-0.2.4 with `uvx nodemaven-mcp==0.2.4`, so [uv](https://docs.astral.sh/uv/) has to be
-installed, and asks for the dashboard API key when it is enabled. Its read tools are
+one is skills only. It runs [`nodemaven-mcp`](https://github.com/nodemaven/nodemaven-mcp)
+0.2.4 from PyPI through [uv](https://docs.astral.sh/uv/), which has to be installed, and asks for the dashboard API key when it is enabled. Its read tools are
 `proxy_url`, `check_proxy`, `test_proxy_on_site`, `list_locations`, `account_status`,
 `traffic_stats`, `top_domains`, `list_sub_users` and `list_whitelist_ips`. `ask_llm`,
 `llm_results` and `llm_balance` use the LLM API; `browser_open`, `browser_goto`,
