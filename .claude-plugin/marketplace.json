@@ -6,14 +6,14 @@
   },
   "metadata": {
     "description": "NodeMaven skills and MCP server for Claude Code: residential proxies, SDKs, account API, Google SERP scraping and proxy benchmarking.",
-    "version": "0.1.7"
+    "version": "0.1.8"
   },
   "plugins": [
     {
       "name": "nodemaven",
       "source": "./plugins/nodemaven",
       "description": "Residential proxy setup, SDKs, account API, Google SERP scraping with SERP Maven, proxy benchmarking and troubleshooting.",
-      "version": "0.1.5",
+      "version": "0.1.6",
       "category": "development",
       "keywords": [
         "proxy",

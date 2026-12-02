@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "NodeMaven skills and MCP server: residential proxies, SDKs, account API, Google SERP scraping and proxy benchmarking.",
-    "version": "0.1.7"
+    "version": "0.1.8"
   },
   "plugins": [
     {
