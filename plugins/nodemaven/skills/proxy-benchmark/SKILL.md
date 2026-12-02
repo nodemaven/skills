@@ -12,10 +12,10 @@ the run file it came from. Python 3.11+, run from a checkout.
 
 ## Setup
 
-Get a checkout and install its dependencies by following the Setup
-section of the [harness README](https://github.com/nodemaven/proxy-benchmark#setup):
-the core requirements are enough for the first run, the full set and the
-browsers for everything else.
+Get a checkout with the core requirements by following the
+[Quickstart](https://github.com/nodemaven/proxy-benchmark#quickstart) in the harness
+README; that is enough for the first run below. The full requirements and the
+browsers are in its [Setup](https://github.com/nodemaven/proxy-benchmark#setup) section.
 
 ## First run, no proxy and no browser
 
