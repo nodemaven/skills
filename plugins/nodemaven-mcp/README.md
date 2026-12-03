@@ -28,7 +28,9 @@ It needs [uv](https://docs.astral.sh/uv/) on the machine.
 - **What the server contacts.** The account tools call the NodeMaven dashboard API at
   `dashboard.nodemaven.com` with that key. `check_proxy` opens one connection through the
   NodeMaven gateway `gate.nodemaven.com` to `api.ipify.org`, to report the exit IP. Proxy
-  passwords and the account email are removed from every tool result. The ISP tools read the
+  passwords and the account email are removed from every tool result, unless
+  `NODEMAVEN_MCP_REVEAL_PASSWORD=1` is set in the environment: then `proxy_url`,
+  `isp_proxy_urls` and `create_sub_user` include proxy passwords. The plugin does not set it. The ISP tools read the
   account's ISP orders from `api.nodemaven.com` with the same key; `check_isp_proxy` and
   `test_isp_proxy_on_site` connect through the account's own ISP IPs. The LLM tools call
   `api.nodemaven.com` with the API key; the browser tools call `api.browser.nodemaven.com`

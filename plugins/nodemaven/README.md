@@ -48,7 +48,8 @@ one is skills only. It runs [`nodemaven-mcp`](https://github.com/nodemaven/nodem
 `browser_close` drive the Scraping Browser and need its token: Claude Code asks for it when the plugin is
 enabled, in Cursor set `NODEMAVEN_BROWSER_TOKEN` in the environment.
 Its tools that change sub-users and whitelisted IPs stay off: the plugin does not set
-`NODEMAVEN_MCP_ALLOW_WRITE`. Proxy passwords are kept out of tool results.
+`NODEMAVEN_MCP_ALLOW_WRITE`. Proxy passwords are kept out of tool results unless
+`NODEMAVEN_MCP_REVEAL_PASSWORD=1` is set, which the plugin does not do.
 
 ## Credentials and network access
 
