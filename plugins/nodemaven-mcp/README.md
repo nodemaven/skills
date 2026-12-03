@@ -1,8 +1,9 @@
 # NodeMaven MCP plugin
 
 Starts the [NodeMaven MCP server](https://github.com/nodemaven/nodemaven-mcp)
-(`uvx nodemaven-mcp==0.2.4`) in Claude Code or Cursor, for account data: geo-targeted proxy
-URLs with sticky sessions, proxy checks and site tests, locations, traffic and statistics.
+(`uvx nodemaven-mcp==0.2.5`) in Claude Code or Cursor, for account data: geo-targeted proxy
+URLs with sticky sessions, proxy checks and site tests, locations, traffic and statistics,
+and the account's ISP proxies with checks of each IP.
 It also asks ChatGPT and Gemini a question as seen from a chosen country, through the
 NodeMaven LLM API, and drives a remote Chrome through the NodeMaven Scraping Browser.
 The skills are a separate plugin, `nodemaven`, in the same marketplace.
@@ -27,7 +28,9 @@ It needs [uv](https://docs.astral.sh/uv/) on the machine.
 - **What the server contacts.** The account tools call the NodeMaven dashboard API at
   `dashboard.nodemaven.com` with that key. `check_proxy` opens one connection through the
   NodeMaven gateway `gate.nodemaven.com` to `api.ipify.org`, to report the exit IP. Proxy
-  passwords and the account email are removed from every tool result. The LLM tools call
+  passwords and the account email are removed from every tool result. The ISP tools read the
+  account's ISP orders from `api.nodemaven.com` with the same key; `check_isp_proxy` and
+  `test_isp_proxy_on_site` connect through the account's own ISP IPs. The LLM tools call
   `api.nodemaven.com` with the API key; the browser tools call `api.browser.nodemaven.com`
   with the browser token. The server keeps its own key and token out of tool results; page
   text from `browser_read` is returned as the page shows it, so a secret on the page reaches
