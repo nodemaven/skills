@@ -24,8 +24,8 @@
     {
       "name": "nodemaven-mcp",
       "source": "./plugins/nodemaven-mcp",
-      "description": "The NodeMaven MCP server: the user's account, LLM answers by country and a remote Scraping Browser.",
-      "version": "0.1.7",
+      "description": "The NodeMaven MCP server: the user's account and ISP proxies, LLM answers by country and a remote Scraping Browser.",
+      "version": "0.1.8",
       "category": "development",
       "keywords": [
         "proxy",
