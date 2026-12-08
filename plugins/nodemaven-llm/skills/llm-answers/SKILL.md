@@ -68,7 +68,7 @@ user wants that question, since a new ask spends a new credit. `answer` is cut a
 kept. On failure the script prints `{"error": "..."}` with the API's short reason and exits
 non-zero. A 401 means the key is wrong or missing. A 403 usually means the account has not
 bought a credit pack yet, which the LLM API needs; if it has, check the key. A message about
-credits means the balance is spent.
+credits comes with the script's credit-pack hint; run `balance` to see whether credits are left.
 
 ## Without Python
 
