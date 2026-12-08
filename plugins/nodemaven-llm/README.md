@@ -28,8 +28,10 @@ spend before running it.
 
 The skill ships `skills/llm-answers/scripts/llm.py` (Python 3.8+, standard library only).
 It sends requests to `https://api.nodemaven.com/api/v2/base/llm/` only, with the key in the
-`Authorization` header, and prints only the answer fields: platform, status, question,
-location, answer text and cited sources. Nothing else is installed or downloaded, and the
+`Authorization` header, and does not follow redirects. It prints JSON: for a question, the
+`request_id`, the number of answers still pending, and per answer the platform, status,
+question, location, answer text and cited sources; for `balance`, the credits left. The key
+is never printed. Nothing else is installed or downloaded, and the
 plugin has no MCP server, hooks or background processes.
 
 ## Data

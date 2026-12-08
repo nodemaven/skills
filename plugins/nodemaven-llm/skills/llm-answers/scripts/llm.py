@@ -2,12 +2,16 @@
 """Ask ChatGPT and Gemini through the NodeMaven LLM API and print the answers as JSON.
 
     python llm.py ask "question" [--platform chatgpt] [--platform gemini]
-                  [--country us] [--region NAME] [--city NAME] [--wait 90]
+                  [--country us] [--country de] [--region NAME] [--city NAME] [--wait 90]
     python llm.py results REQUEST_ID
     python llm.py balance
 
 The API key is read from NODEMAVEN_APIKEY and is never printed. Output carries only the
-fields listed below, never a whole API response. Python 3.8+, standard library only.
+answer fields, never a whole API response. Redirects are not followed, so the key is
+only ever sent to the API host. Python 3.8+, standard library only.
+
+NODEMAVEN_LLM_BASE_URL overrides the API address for testing; it must be https, or http on
+localhost.
 """
 
 from __future__ import annotations
@@ -19,7 +23,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
-from urllib.parse import quote
+from urllib.parse import quote, urlsplit
 
 BASE_URL = "https://api.nodemaven.com/api/v2/base/llm/"
 TIMEOUT = 60
@@ -34,7 +38,26 @@ class ApiError(Exception):
     pass
 
 
-def _reason(status: int, body: bytes) -> str:
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A 3xx becomes an HTTPError instead of a second request carrying the key."""
+
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+_OPENER = urllib.request.build_opener(_NoRedirect)
+
+
+def _base_url() -> str:
+    base = os.environ.get("NODEMAVEN_LLM_BASE_URL", BASE_URL)
+    parts = urlsplit(base)
+    local = parts.hostname in ("127.0.0.1", "localhost", "::1")
+    if parts.scheme != "https" and not (parts.scheme == "http" and local):
+        raise ApiError("NODEMAVEN_LLM_BASE_URL must be an https address")
+    return base
+
+
+def _reason(status: int, body: bytes, path: str = "") -> str:
     """The API's own short reason; never the whole body."""
     message = ""
     try:
@@ -60,12 +83,16 @@ def _reason(status: int, body: bytes) -> str:
             f"{message or 'unauthorized'}. Check NODEMAVEN_APIKEY: it is the API key from "
             "the Profile section of the NodeMaven dashboard."
         )
-    if status == 404:
+    if status == 404 and path.startswith("results/"):
         return "No such request_id on this account."
+    if 300 <= status < 400:
+        return f"LLM API answered a redirect ({status}); not followed."
     return f"LLM API error {status}: {message or 'no message'}"
 
 
-def _call(path: str, key: str, body: dict | None = None) -> object:
+def _call(
+    path: str, key: str, body: dict | None = None, timeout: float = TIMEOUT
+) -> object:
     data = json.dumps(body).encode() if body is not None else None
     headers = {
         "Authorization": f"x-api-key {key}",
@@ -75,16 +102,16 @@ def _call(path: str, key: str, body: dict | None = None) -> object:
     if data is not None:
         headers["Content-Type"] = "application/json"
     request = urllib.request.Request(
-        os.environ.get("NODEMAVEN_LLM_BASE_URL", BASE_URL) + path,
+        _base_url() + path,
         data=data,
         headers=headers,
         method="POST" if data is not None else "GET",
     )
     try:
-        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+        with _OPENER.open(request, timeout=timeout) as response:
             raw = response.read()
     except urllib.error.HTTPError as exc:
-        raise ApiError(_reason(exc.code, exc.read())) from None
+        raise ApiError(_reason(exc.code, exc.read(), path)) from None
     except (urllib.error.URLError, OSError) as exc:
         raise ApiError(f"cannot reach the LLM API: {type(exc).__name__}") from None
     try:
@@ -116,8 +143,8 @@ def _answers(rows: object) -> list:
     return out
 
 
-def results(request_id: str, key: str) -> dict:
-    data = _call(f"results/{quote(request_id, safe='')}/", key)
+def results(request_id: str, key: str, timeout: float = TIMEOUT) -> dict:
+    data = _call(f"results/{quote(request_id, safe='')}/", key, timeout=timeout)
     answers = _answers(data.get("results") if isinstance(data, dict) else None)
     pending = sum(1 for a in answers if a.get("status") == "pending")
     return {"request_id": request_id, "pending": pending, "answers": answers}
@@ -128,15 +155,18 @@ def ask(args: argparse.Namespace, key: str) -> dict:
     if not question:
         raise ApiError("the question is empty")
     platforms = list(dict.fromkeys(args.platform or ["chatgpt"]))
-    location = {"country": args.country.strip().lower()}
+    countries = list(dict.fromkeys(c.strip().lower() for c in args.country or ["us"]))
+    if (args.region or args.city) and len(countries) > 1:
+        raise ApiError("--region and --city go with a single --country")
+    locations = [{"country": c} for c in countries]
     if args.region:
-        location["region"] = args.region
+        locations[0]["region"] = args.region
     if args.city:
-        location["city"] = args.city
+        locations[0]["city"] = args.city
     data = _call(
         "submit/",
         key,
-        {"questions": [question], "platforms": platforms, "locations": [location]},
+        {"questions": [question], "platforms": platforms, "locations": locations},
     )
     request_id = data.get("request_id") if isinstance(data, dict) else None
     if not request_id:
@@ -144,7 +174,8 @@ def ask(args: argparse.Namespace, key: str) -> dict:
     deadline = time.monotonic() + max(0, min(args.wait, MAX_WAIT))
     while True:
         try:
-            out = results(str(request_id), key)
+            left = deadline - time.monotonic()
+            out = results(str(request_id), key, max(5.0, min(TIMEOUT, left)))
         except ApiError as exc:
             raise ApiError(
                 f"{exc} The question was accepted as request_id {request_id}; "
@@ -167,7 +198,11 @@ def main(argv: list | None = None) -> int:
         choices=("chatgpt", "gemini"),
         help="repeat for both; default chatgpt",
     )
-    asking.add_argument("--country", default="us", help="two-letter country code")
+    asking.add_argument(
+        "--country",
+        action="append",
+        help="two-letter country code; repeat to ask from several countries; default us",
+    )
     asking.add_argument("--region")
     asking.add_argument("--city")
     asking.add_argument(

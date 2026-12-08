@@ -48,6 +48,7 @@ the API key from `NODEMAVEN_APIKEY` in the environment Cursor starts in.
 | `nodemaven-proxy` | connect code to the gateway: username format, geo-targeting, sticky sessions, rotation, setup for requests, httpx, aiohttp, curl, Node, Playwright, Puppeteer, Selenium, Scrapy |
 | `nodemaven-sdk` | write code with the Python, Rust and Go SDKs: validated proxy URLs, session pools, `check()`, the API client |
 | `nodemaven-account-api` | call the dashboard REST API: traffic, statistics, locations, sub-users, IP whitelist, and the quirks generated clients get wrong |
+| `llm-answers` (plugin `nodemaven-llm`) | see what ChatGPT and Gemini answer, and which sources they cite, for a user in a chosen country, region or city |
 | `serpmaven` | scrape Google results to JSON with a real browser (SERP Maven): CLI, Python, local HTTP API, MCP server, Docker |
 | `proxy-benchmark` | measure and compare proxy providers and scraping browsers with the open-source harness |
 | `proxy-troubleshooting` | diagnose 407, 406, 410 and 500 answers, hangs, Playwright and Chrome proxy auth, sticky sessions that move, traffic from idle Chrome |

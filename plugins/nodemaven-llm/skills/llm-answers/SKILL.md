@@ -30,13 +30,14 @@ below and never prints the key.
 
 ```bash
 python scripts/llm.py balance
-python scripts/llm.py ask "best running shoes for flat feet" --platform chatgpt --platform gemini --country de
+python scripts/llm.py ask "best running shoes for flat feet" --platform chatgpt --platform gemini --country us --country de
 python scripts/llm.py ask "best coffee shop chains" --country us --region "New York" --city "New York" --wait 120
 python scripts/llm.py results <request_id>
 ```
 
 - `--platform`: `chatgpt`, `gemini`, repeat for both; default `chatgpt`.
-- `--country`: two-letter code, default `us`. `--region` and `--city` are names, optional.
+- `--country`: two-letter code, default `us`; repeat it to ask from several countries in one
+  request. `--region` and `--city` are names, optional, and go with a single `--country`.
 - `--wait`: seconds to wait for the answers, default 90, at most 600. Most answers take
   20-90 seconds. Rows not ready by then come back with `"status": "pending"`; fetch them
   later with `results <request_id>`, which spends nothing.
@@ -61,7 +62,9 @@ Output of `ask` and `results`:
 ```
 
 `status` is `pending` until the answer is rendered; a finished row carries `answer` and
-`sources`. `answer` is cut at 12000 characters (`answer_truncated: true` then); up to 10 sources are
+`sources`. A row whose status is no longer `pending` but has no `answer` failed: its credit
+is refunded. Report it as failed rather than as an empty answer, and ask again only if the
+user wants that question, since a new ask spends a new credit. `answer` is cut at 12000 characters (`answer_truncated: true` then); up to 10 sources are
 kept. On failure the script prints `{"error": "..."}` with the API's short reason and exits
 non-zero. A 401 or 403 means the key is wrong or missing; a message about credits means the
 balance is spent.
@@ -89,9 +92,10 @@ Python and show the user those fields, not the raw body.
 - **Brand visibility:** ask the questions a buyer would ask, not the brand name. Count, per
   answer, whether the brand is named, in which position, and whether one of its URLs is in
   `sources`. Report the counts per platform and country side by side.
-- **Comparing locations or platforms:** send the same question for each location and
-  platform in one run so the answers are from the same day, and keep the exact question
-  text identical.
+- **Comparing locations or platforms:** send the question once with every platform and
+  every country (repeat `--platform` and `--country`) so all answers come from the same
+  request. Locations with a region or city take one `ask` each, run back to back with the
+  exact same question text.
 - **Tracking over time:** save each run's output as a dated JSON file in the user's project
   so later runs can be compared. Answers change between runs even for the same question;
   one answer is a sample, not a measurement, so repeat a question before drawing a
