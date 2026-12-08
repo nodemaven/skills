@@ -30,7 +30,12 @@ starts the [SERP Maven](https://github.com/nodemaven/serpmaven) MCP server and u
 login saved once with `uvx serpmaven login`; `uvx serpmaven install` downloads its browser.
 Both need [uv](https://docs.astral.sh/uv/).
 
-All three plugins work in Cursor too (`.cursor-plugin/`); there the NodeMaven MCP server reads
+AI answers by location are a fourth plugin, `/plugin install nodemaven-llm@nodemaven`: Claude asks
+ChatGPT and Gemini a question as a user in a chosen country, region or city sees it, through the
+NodeMaven LLM API, and gets the answers with their cited sources. Skills only; the key is read
+from `NODEMAVEN_APIKEY`.
+
+All four plugins work in Cursor too (`.cursor-plugin/`); there the NodeMaven MCP server reads
 the API key from `NODEMAVEN_APIKEY` in the environment Cursor starts in.
 
 > [!TIP]
@@ -43,6 +48,7 @@ the API key from `NODEMAVEN_APIKEY` in the environment Cursor starts in.
 | `nodemaven-proxy` | connect code to the gateway: username format, geo-targeting, sticky sessions, rotation, setup for requests, httpx, aiohttp, curl, Node, Playwright, Puppeteer, Selenium, Scrapy |
 | `nodemaven-sdk` | write code with the Python, Rust and Go SDKs: validated proxy URLs, session pools, `check()`, the API client |
 | `nodemaven-account-api` | call the dashboard REST API: traffic, statistics, locations, sub-users, IP whitelist, and the quirks generated clients get wrong |
+| `llm-answers` (plugin `nodemaven-llm`) | see what ChatGPT and Gemini answer, and which sources they cite, for a user in a chosen country, region or city |
 | `serpmaven` | scrape Google results to JSON with a real browser (SERP Maven): CLI, Python, local HTTP API, MCP server, Docker |
 | `proxy-benchmark` | measure and compare proxy providers and scraping browsers with the open-source harness |
 | `proxy-troubleshooting` | diagnose 407, 406, 410 and 500 answers, hangs, Playwright and Chrome proxy auth, sticky sessions that move, traffic from idle Chrome |
@@ -70,8 +76,9 @@ Its tools that change sub-users and whitelisted IPs stay off: the plugin does no
 
 ## Evals
 
-Each skill has two cases under `plugins/nodemaven/evals/`. From
-`plugins/nodemaven`:
+Each skill has two eval cases. The `nodemaven` plugin's cases are in `plugins/nodemaven/evals/`;
+the `nodemaven-llm` plugin's cases are in `plugins/nodemaven-llm/evals/`. Run from the plugin's
+folder:
 
 ```bash
 claude plugin eval .
