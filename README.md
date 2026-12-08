@@ -76,8 +76,8 @@ Its tools that change sub-users and whitelisted IPs stay off: the plugin does no
 
 ## Evals
 
-Each skill has two cases under `plugins/nodemaven/evals/`. From
-`plugins/nodemaven`:
+Each skill has two cases: the `nodemaven` plugin's under `plugins/nodemaven/evals/`, the
+`nodemaven-llm` plugin's under `plugins/nodemaven-llm/evals/`. From the plugin's folder:
 
 ```bash
 claude plugin eval .

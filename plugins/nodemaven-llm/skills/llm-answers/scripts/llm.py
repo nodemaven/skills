@@ -17,6 +17,7 @@ localhost.
 from __future__ import annotations
 
 import argparse
+import http.client
 import json
 import os
 import sys
@@ -50,8 +51,11 @@ _OPENER = urllib.request.build_opener(_NoRedirect)
 
 def _base_url() -> str:
     base = os.environ.get("NODEMAVEN_LLM_BASE_URL", BASE_URL)
-    parts = urlsplit(base)
-    local = parts.hostname in ("127.0.0.1", "localhost", "::1")
+    try:
+        parts = urlsplit(base)
+        local = parts.hostname in ("127.0.0.1", "localhost", "::1")
+    except ValueError:
+        raise ApiError("NODEMAVEN_LLM_BASE_URL is not a valid URL") from None
     if parts.scheme != "https" and not (parts.scheme == "http" and local):
         raise ApiError("NODEMAVEN_LLM_BASE_URL must be an https address")
     return base
@@ -71,6 +75,14 @@ def _reason(status: int, body: bytes, path: str = "") -> str:
         for key in ("detail", "error", "message", "reason", "description"):
             if not message and isinstance(data.get(key), str):
                 message = data[key]
+        if not message:
+            fields = []
+            for key, value in data.items():
+                if isinstance(value, list) and value and isinstance(value[0], str):
+                    fields.append(f"{key}: {value[0]}")
+                elif isinstance(value, str):
+                    fields.append(f"{key}: {value}")
+            message = "; ".join(fields)
     message = message[:300]
     low = message.lower()
     if "credit" in low or "purchase" in low:
@@ -78,10 +90,15 @@ def _reason(status: int, body: bytes, path: str = "") -> str:
             f"{message}. The LLM API needs credits: buy a credit pack in the NodeMaven "
             "dashboard (it also unlocks 2 free credits a month)."
         )
-    if status in (401, 403):
+    if status == 401:
         return (
             f"{message or 'unauthorized'}. Check NODEMAVEN_APIKEY: it is the API key from "
             "the Profile section of the NodeMaven dashboard."
+        )
+    if status == 403:
+        return (
+            f"{message or 'forbidden'}. The LLM API opens once the account has bought a "
+            "credit pack in the NodeMaven dashboard; if it has, check NODEMAVEN_APIKEY."
         )
     if status == 404 and path.startswith("results/"):
         return "No such request_id on this account."
@@ -111,8 +128,12 @@ def _call(
         with _OPENER.open(request, timeout=timeout) as response:
             raw = response.read()
     except urllib.error.HTTPError as exc:
-        raise ApiError(_reason(exc.code, exc.read(), path)) from None
-    except (urllib.error.URLError, OSError) as exc:
+        try:
+            body = exc.read()
+        except (http.client.HTTPException, OSError):
+            body = b""
+        raise ApiError(_reason(exc.code, body, path)) from None
+    except (urllib.error.URLError, http.client.HTTPException, OSError) as exc:
         raise ApiError(f"cannot reach the LLM API: {type(exc).__name__}") from None
     try:
         return json.loads(raw) if raw else {}
@@ -185,6 +206,8 @@ def ask(args: argparse.Namespace, key: str) -> dict:
         if not out["pending"] or left <= 0:
             return out
         time.sleep(min(POLL_SECONDS, left))
+        if deadline - time.monotonic() <= 0:
+            return out
 
 
 def main(argv: list | None = None) -> int:

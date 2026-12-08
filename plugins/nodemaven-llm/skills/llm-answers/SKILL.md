@@ -66,8 +66,9 @@ Output of `ask` and `results`:
 is refunded. Report it as failed rather than as an empty answer, and ask again only if the
 user wants that question, since a new ask spends a new credit. `answer` is cut at 12000 characters (`answer_truncated: true` then); up to 10 sources are
 kept. On failure the script prints `{"error": "..."}` with the API's short reason and exits
-non-zero. A 401 or 403 means the key is wrong or missing; a message about credits means the
-balance is spent.
+non-zero. A 401 means the key is wrong or missing. A 403 usually means the account has not
+bought a credit pack yet, which the LLM API needs; if it has, check the key. A message about
+credits means the balance is spent.
 
 ## Without Python
 

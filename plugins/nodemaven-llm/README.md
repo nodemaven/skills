@@ -28,7 +28,9 @@ spend before running it.
 
 The skill ships `skills/llm-answers/scripts/llm.py` (Python 3.8+, standard library only).
 It sends requests to `https://api.nodemaven.com/api/v2/base/llm/` only, with the key in the
-`Authorization` header, and does not follow redirects. It prints JSON: for a question, the
+`Authorization` header, and does not follow redirects. For testing, `NODEMAVEN_LLM_BASE_URL`
+replaces that address, and then the key and questions go there instead; it must be https, or
+http on localhost. It prints JSON: for a question, the
 `request_id`, the number of answers still pending, and per answer the platform, status,
 question, location, answer text and cited sources; for `balance`, the credits left. The key
 is never printed. Nothing else is installed or downloaded, and the
