@@ -30,7 +30,12 @@ starts the [SERP Maven](https://github.com/nodemaven/serpmaven) MCP server and u
 login saved once with `uvx serpmaven login`; `uvx serpmaven install` downloads its browser.
 Both need [uv](https://docs.astral.sh/uv/).
 
-All three plugins work in Cursor too (`.cursor-plugin/`); there the NodeMaven MCP server reads
+AI answers by location are a fourth plugin, `/plugin install nodemaven-llm@nodemaven`: Claude asks
+ChatGPT and Gemini a question as a user in a chosen country, region or city sees it, through the
+NodeMaven LLM API, and gets the answers with their cited sources. Skills only; the key is read
+from `NODEMAVEN_APIKEY`.
+
+All four plugins work in Cursor too (`.cursor-plugin/`); there the NodeMaven MCP server reads
 the API key from `NODEMAVEN_APIKEY` in the environment Cursor starts in.
 
 > [!TIP]

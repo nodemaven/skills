@@ -1,0 +1,24 @@
+{
+  "name": "nodemaven-llm",
+  "displayName": "NodeMaven LLM Answers",
+  "version": "0.1.0",
+  "description": "See what ChatGPT and Gemini answer, and which sources they cite, for a user in a chosen country, region or city. For brand visibility in AI answers and AI search research, through the NodeMaven LLM API.",
+  "author": {
+    "name": "NodeMaven",
+    "url": "https://nodemaven.com"
+  },
+  "homepage": "https://github.com/nodemaven/skills",
+  "repository": "https://github.com/nodemaven/skills",
+  "license": "MIT",
+  "icon": "./.claude-plugin/icon.png",
+  "privacyPolicyUrl": "https://nodemaven.com/privacy-policy/",
+  "keywords": [
+    "llm",
+    "chatgpt",
+    "gemini",
+    "brand-visibility",
+    "ai-search",
+    "geo",
+    "aeo"
+  ]
+}

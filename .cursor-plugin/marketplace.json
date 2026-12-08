@@ -6,7 +6,7 @@
   },
   "metadata": {
     "description": "NodeMaven skills and MCP server: residential proxies, SDKs, account API, Google SERP scraping and proxy benchmarking.",
-    "version": "0.1.8"
+    "version": "0.1.9"
   },
   "plugins": [
     {
@@ -23,6 +23,11 @@
       "name": "serpmaven",
       "source": "./plugins/serpmaven",
       "description": "Live Google search for the agent from a real Chrome browser on your residential proxy (SERP Maven)."
+    },
+    {
+      "name": "nodemaven-llm",
+      "source": "./plugins/nodemaven-llm",
+      "description": "ChatGPT and Gemini answers and their cited sources by country, region or city, for brand visibility in AI answers (NodeMaven LLM API)."
     }
   ]
 }

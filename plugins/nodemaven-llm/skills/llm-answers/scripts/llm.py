@@ -1,0 +1,215 @@
+#!/usr/bin/env python3
+"""Ask ChatGPT and Gemini through the NodeMaven LLM API and print the answers as JSON.
+
+    python llm.py ask "question" [--platform chatgpt] [--platform gemini]
+                  [--country us] [--region NAME] [--city NAME] [--wait 90]
+    python llm.py results REQUEST_ID
+    python llm.py balance
+
+The API key is read from NODEMAVEN_APIKEY and is never printed. Output carries only the
+fields listed below, never a whole API response. Python 3.8+, standard library only.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+from urllib.parse import quote
+
+BASE_URL = "https://api.nodemaven.com/api/v2/base/llm/"
+TIMEOUT = 60
+POLL_SECONDS = 5
+MAX_WAIT = 600
+ANSWER_CHARS = 12000
+MAX_SOURCES = 10
+ROW_FIELDS = ("platform", "status", "question", "country", "region", "city")
+
+
+class ApiError(Exception):
+    pass
+
+
+def _reason(status: int, body: bytes) -> str:
+    """The API's own short reason; never the whole body."""
+    message = ""
+    try:
+        data = json.loads(body)
+    except ValueError:
+        data = None
+    if isinstance(data, dict):
+        nested = data.get("error")
+        if isinstance(nested, dict) and isinstance(nested.get("message"), str):
+            message = nested["message"]
+        for key in ("detail", "error", "message", "reason", "description"):
+            if not message and isinstance(data.get(key), str):
+                message = data[key]
+    message = message[:300]
+    low = message.lower()
+    if "credit" in low or "purchase" in low:
+        return (
+            f"{message}. The LLM API needs credits: buy a credit pack in the NodeMaven "
+            "dashboard (it also unlocks 2 free credits a month)."
+        )
+    if status in (401, 403):
+        return (
+            f"{message or 'unauthorized'}. Check NODEMAVEN_APIKEY: it is the API key from "
+            "the Profile section of the NodeMaven dashboard."
+        )
+    if status == 404:
+        return "No such request_id on this account."
+    return f"LLM API error {status}: {message or 'no message'}"
+
+
+def _call(path: str, key: str, body: dict | None = None) -> object:
+    data = json.dumps(body).encode() if body is not None else None
+    headers = {
+        "Authorization": f"x-api-key {key}",
+        "Accept": "application/json",
+        "User-Agent": "nodemaven-llm-skill/0.1",
+    }
+    if data is not None:
+        headers["Content-Type"] = "application/json"
+    request = urllib.request.Request(
+        os.environ.get("NODEMAVEN_LLM_BASE_URL", BASE_URL) + path,
+        data=data,
+        headers=headers,
+        method="POST" if data is not None else "GET",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=TIMEOUT) as response:
+            raw = response.read()
+    except urllib.error.HTTPError as exc:
+        raise ApiError(_reason(exc.code, exc.read())) from None
+    except (urllib.error.URLError, OSError) as exc:
+        raise ApiError(f"cannot reach the LLM API: {type(exc).__name__}") from None
+    try:
+        return json.loads(raw) if raw else {}
+    except ValueError:
+        raise ApiError("the LLM API answered with something that is not JSON") from None
+
+
+def _answers(rows: object) -> list:
+    out = []
+    for row in rows if isinstance(rows, list) else []:
+        if not isinstance(row, dict):
+            continue
+        item = {k: row[k] for k in ROW_FIELDS if row.get(k) not in (None, "")}
+        raw = row.get("raw_response")
+        if isinstance(raw, dict) and isinstance(raw.get("text"), str):
+            text = raw["text"]
+            item["answer"] = text[:ANSWER_CHARS]
+            if len(text) > ANSWER_CHARS:
+                item["answer_truncated"] = True
+            sources = []
+            for source in (raw.get("sources") or [])[:MAX_SOURCES]:
+                if isinstance(source, dict):
+                    kept = {k: source[k] for k in ("title", "url") if source.get(k)}
+                    if kept:
+                        sources.append(kept)
+            item["sources"] = sources
+        out.append(item)
+    return out
+
+
+def results(request_id: str, key: str) -> dict:
+    data = _call(f"results/{quote(request_id, safe='')}/", key)
+    answers = _answers(data.get("results") if isinstance(data, dict) else None)
+    pending = sum(1 for a in answers if a.get("status") == "pending")
+    return {"request_id": request_id, "pending": pending, "answers": answers}
+
+
+def ask(args: argparse.Namespace, key: str) -> dict:
+    question = args.question.strip()
+    if not question:
+        raise ApiError("the question is empty")
+    platforms = list(dict.fromkeys(args.platform or ["chatgpt"]))
+    location = {"country": args.country.strip().lower()}
+    if args.region:
+        location["region"] = args.region
+    if args.city:
+        location["city"] = args.city
+    data = _call(
+        "submit/",
+        key,
+        {"questions": [question], "platforms": platforms, "locations": [location]},
+    )
+    request_id = data.get("request_id") if isinstance(data, dict) else None
+    if not request_id:
+        raise ApiError("the LLM API accepted the question but returned no request_id")
+    deadline = time.monotonic() + max(0, min(args.wait, MAX_WAIT))
+    while True:
+        try:
+            out = results(str(request_id), key)
+        except ApiError as exc:
+            raise ApiError(
+                f"{exc} The question was accepted as request_id {request_id}; "
+                "fetch it later with: llm.py results " + str(request_id)
+            ) from None
+        left = deadline - time.monotonic()
+        if not out["pending"] or left <= 0:
+            return out
+        time.sleep(min(POLL_SECONDS, left))
+
+
+def main(argv: list | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    commands = parser.add_subparsers(dest="command", required=True)
+    asking = commands.add_parser("ask", help="ask a question and wait for the answers")
+    asking.add_argument("question")
+    asking.add_argument(
+        "--platform",
+        action="append",
+        choices=("chatgpt", "gemini"),
+        help="repeat for both; default chatgpt",
+    )
+    asking.add_argument("--country", default="us", help="two-letter country code")
+    asking.add_argument("--region")
+    asking.add_argument("--city")
+    asking.add_argument(
+        "--wait", type=int, default=90, help="seconds to wait for the answers (max 600)"
+    )
+    fetching = commands.add_parser("results", help="answers for an earlier question")
+    fetching.add_argument("request_id")
+    commands.add_parser("balance", help="credits left")
+    args = parser.parse_args(argv)
+
+    key = os.environ.get("NODEMAVEN_APIKEY", "").strip()
+    if not key:
+        print(
+            json.dumps(
+                {
+                    "error": "NODEMAVEN_APIKEY is not set. It is the API key from the "
+                    "Profile section of the NodeMaven dashboard."
+                }
+            )
+        )
+        return 2
+    try:
+        if args.command == "ask":
+            out = ask(args, key)
+        elif args.command == "results":
+            out = results(args.request_id, key)
+        else:
+            data = _call("balance/", key)
+            out = {"balance": data.get("balance") if isinstance(data, dict) else None}
+    except ApiError as exc:
+        print(
+            json.dumps(
+                {"error": str(exc).replace(key, "<NODEMAVEN_APIKEY>")},
+                ensure_ascii=False,
+            )
+        )
+        return 1
+    print(
+        json.dumps(out, ensure_ascii=False, indent=2).replace(key, "<NODEMAVEN_APIKEY>")
+    )
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
