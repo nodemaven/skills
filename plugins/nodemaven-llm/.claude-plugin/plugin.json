@@ -1,7 +1,7 @@
 {
   "name": "nodemaven-llm",
   "displayName": "NodeMaven LLM Answers",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "See what ChatGPT and Gemini answer, and which sources they cite, for a user in a chosen country, region or city. For brand visibility in AI answers and AI search research, through the NodeMaven LLM API.",
   "author": {
     "name": "NodeMaven",
@@ -20,5 +20,24 @@
     "ai-search",
     "geo",
     "aeo"
-  ]
+  ],
+  "userConfig": {
+    "api_key": {
+      "type": "string",
+      "title": "NodeMaven API key",
+      "description": "The API key from the Profile section of the NodeMaven dashboard. Sent only to mcp.nodemaven.com, NodeMaven's own server, to spend and check your LLM API credits.",
+      "sensitive": true,
+      "required": true
+    }
+  },
+  "mcpServers": {
+    "nodemaven-llm": {
+      "type": "http",
+      "url": "https://mcp.nodemaven.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${user_config.api_key}"
+      },
+      "timeout": 330000
+    }
+  }
 }
