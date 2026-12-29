@@ -48,7 +48,7 @@
       "name": "nodemaven-llm",
       "source": "./plugins/nodemaven-llm",
       "description": "ChatGPT and Gemini answers and their cited sources by country, region or city, for brand visibility in AI answers (NodeMaven LLM API).",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "category": "productivity",
       "keywords": [
         "llm",

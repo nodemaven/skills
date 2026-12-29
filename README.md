@@ -32,11 +32,23 @@ Both need [uv](https://docs.astral.sh/uv/).
 
 AI answers by location are a fourth plugin, `/plugin install nodemaven-llm@nodemaven`: Claude asks
 ChatGPT and Gemini a question as a user in a chosen country, region or city sees it, through the
-NodeMaven LLM API, and gets the answers with their cited sources. Skills only; the key is read
-from `NODEMAVEN_APIKEY`.
+NodeMaven LLM API, and gets the answers with their cited sources. It uses NodeMaven's hosted MCP
+server, so nothing runs on your machine; Claude Code asks for the API key when it is enabled.
 
 All four plugins work in Cursor too (`.cursor-plugin/`); there the NodeMaven MCP server reads
-the API key from `NODEMAVEN_APIKEY` in the environment Cursor starts in.
+the API key from `NODEMAVEN_APIKEY` in the environment Cursor starts in. For `nodemaven-llm`,
+add its server to `~/.cursor/mcp.json`:
+
+```json
+{
+  "mcpServers": {
+    "nodemaven-llm": {
+      "url": "https://mcp.nodemaven.com/mcp",
+      "headers": { "Authorization": "Bearer ${env:NODEMAVEN_APIKEY}" }
+    }
+  }
+}
+```
 
 > [!TIP]
 > 🎁 **2 GB of free traffic.** No account yet? [Sign up](https://dashboard.nodemaven.com/accounts/signup/?utm_source=github&utm_medium=readme&utm_campaign=skills&utm_content=signup_promo) and enter the code **GITHUB**. Once per account.
