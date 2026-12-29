@@ -20,7 +20,8 @@ Germany", "is our site cited", or "how does the answer differ between the US and
 | `llm_results` | fetches the answers of an earlier `ask_llm` by `request_id` | none |
 
 If the tools are missing or answer that the key is missing or invalid, ask the user to set the
-API key in the plugin's settings: it is the key from the Profile section of the NodeMaven
+API key: in Claude Code in the plugin's settings, in Cursor in the `Authorization` header of the
+`nodemaven-llm` server in `mcp.json`. It is the key from the Profile section of the NodeMaven
 dashboard. Never ask them to paste it into the chat.
 
 ## Before the first call

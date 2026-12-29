@@ -31,7 +31,7 @@ show how many GB are left.
 - **A skill**, `llm-answers`, that tells Claude how to use them: cost first, the same question
   for every location, and how to count brand mentions and cited sources.
 
-Nothing is installed or run on your machine: no scripts, hooks or background processes.
+The plugin runs no scripts, hooks or background processes on your machine.
 
 ## Data
 
