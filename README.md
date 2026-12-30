@@ -72,7 +72,7 @@ name, e.g. `/nodemaven:nodemaven-proxy`.
 
 The NodeMaven MCP server is a separate plugin in this marketplace, `nodemaven-mcp`, so this
 one is skills only. It starts [`nodemaven-mcp`](https://github.com/nodemaven/nodemaven-mcp)
-0.2.8 with `uvx nodemaven-mcp==0.2.8`, so [uv](https://docs.astral.sh/uv/) has to be
+0.2.11 with `uvx nodemaven-mcp==0.2.11`, so [uv](https://docs.astral.sh/uv/) has to be
 installed, and asks for the dashboard API key when it is enabled. Its read tools are
 `proxy_url`, `check_proxy`, `check_proxy_os`, `find_proxy_by_os`, `test_proxy_on_site`,
 `list_locations`, `account_status`,

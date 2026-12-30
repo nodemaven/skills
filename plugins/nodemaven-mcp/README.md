@@ -1,7 +1,7 @@
 # NodeMaven MCP plugin
 
 Starts the [NodeMaven MCP server](https://github.com/nodemaven/nodemaven-mcp)
-(`uvx nodemaven-mcp==0.2.8`) in Claude Code or Cursor, for account data: geo-targeted proxy
+(`uvx nodemaven-mcp==0.2.11`) in Claude Code or Cursor, for account data: geo-targeted proxy
 URLs with sticky sessions, proxy checks and site tests, the operating system a site sees
 behind an exit IP, locations, traffic and statistics, and the account's ISP proxies with
 checks of each IP.

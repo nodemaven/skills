@@ -1,8 +1,8 @@
 {
   "name": "serpmaven",
   "displayName": "SERP Maven",
-  "version": "0.1.6",
-  "description": "Live Google search for the agent: SERP Maven runs a real Chrome browser on your residential proxy and returns results, People also ask, related searches and the AI Overview as structured data.",
+  "version": "0.1.7",
+  "description": "Live Google search for the agent: SERP Maven runs a real Chrome browser on your residential proxy and returns the organic results with position, title, link and snippet as structured data.",
   "author": {
     "name": "NodeMaven",
     "url": "https://nodemaven.com"
@@ -20,7 +20,7 @@
     "serpmaven": {
       "command": "uvx",
       "args": [
-        "serpmaven==0.2.3",
+        "serpmaven==0.2.12",
         "mcp",
         "--prewarm"
       ]

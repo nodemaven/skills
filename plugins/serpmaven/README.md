@@ -1,10 +1,17 @@
 # SERP Maven plugin
 
 Starts the [SERP Maven](https://github.com/nodemaven/serpmaven) MCP server
-(`uvx serpmaven==0.2.3 mcp --prewarm`) in Claude Code or Cursor. It gives the agent one tool,
-`google_search(query, pages, hl, gl)`: Google results from a real Chrome browser through your
-residential proxy, with position, title, link and snippet, plus People also ask, related
-searches, the AI Overview and local places when Google shows them.
+(`uvx serpmaven==0.2.12 mcp --prewarm`) in Claude Code or Cursor. It gives the agent one tool,
+`google_search(query, pages, hl, gl, links)`: Google's organic results from a real Chrome
+browser through your residential proxy, with position, title, link and snippet. `links` is how
+many of the top results on each page get their full URL (default 5); fewer answers sooner.
+
+For People also ask, related searches, the AI Overview and map places too, add the server
+yourself with `--no-lean` instead of the plugin:
+
+```
+claude mcp add serpmaven -- uvx serpmaven==0.2.12 mcp --prewarm --no-lean
+```
 
 ## Install
 
